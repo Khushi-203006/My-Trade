@@ -3,28 +3,28 @@ from pathlib import Path #helps working with file and folder paths
 import numpy as np
 
 def add_calculated_columns(df):
+    # Add calculated columns to the dataframe
 
-    #add calculated columns to the dataframe
+    # Extract Month from Date
+    df["Month"] = pd.to_datetime(df["Date"]).dt.month_name()
 
-    prev_close = df["PrevClose"].replace(0, np.nan) # replace 0 with NaN to avoid division by zero
-    open_price = df["Open"].replace(0,np.nan) #replace 0 with NaN to avoid division by zero
+    prev_close = df["PrevClose"].replace(0, np.nan)
+    open_price = df["Open"].replace(0, np.nan)
 
-    #Daily Return (%)
+    # Daily Return (%)
     df["DailyReturnPct"] = (
-        (df["Close"] - prev_close)/ prev_close
+        (df["Close"] - prev_close) / prev_close
     ) * 100
 
-    #Daily Range
-    df["DailyRange"] = (
-        df["High"] - df["Low"]
-    )
+    # Daily Range
+    df["DailyRange"] = df["High"] - df["Low"]
 
-    #Range Percentage
+    # Range Percentage
     df["RangePct"] = (
-        (df["DailyRange"]) / open_price
+        df["DailyRange"] / open_price
     ) * 100
 
-    #Gap Percentage
+    # Gap Percentage
     df["GapPct"] = (
         (open_price - prev_close) / prev_close
     ) * 100
@@ -32,10 +32,12 @@ def add_calculated_columns(df):
     return df
 
 def rearrange_columns(df):
-    #Rearrange columns into a fixed order
+
+    # Rearrange columns into a fixed order
 
     column_order = [
         "Date",
+        "Month",
         "Symbol",
         "Company",
         "Open",
@@ -51,6 +53,7 @@ def rearrange_columns(df):
         "TradedValue",
         "Trades"
     ]
+
     return df[column_order]
 
 #------------
@@ -218,7 +221,7 @@ for csv_file in INPUT_FOLDER.glob("*.csv"):  #glob("*.csv") -> means find every 
     df["Date"] = pd.to_datetime(
         df["Date"],
         format="mixed",
-        dayfirst=False,
+        dayfirst=True,
         errors="coerce"
     )
 
