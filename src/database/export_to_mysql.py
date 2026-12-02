@@ -104,6 +104,48 @@ stock_tables = sorted(
         if table.startswith(f"{BASE_TABLE_NAME}_")
     ]
 )
+
+# Add Month to existing tables created before the cleaner included it.
+month_name_sql = """
+    CASE MONTH(`Date`)
+        WHEN 1 THEN 'January'
+        WHEN 2 THEN 'February'
+        WHEN 3 THEN 'March'
+        WHEN 4 THEN 'April'
+        WHEN 5 THEN 'May'
+        WHEN 6 THEN 'June'
+        WHEN 7 THEN 'July'
+        WHEN 8 THEN 'August'
+        WHEN 9 THEN 'September'
+        WHEN 10 THEN 'October'
+        WHEN 11 THEN 'November'
+        WHEN 12 THEN 'December'
+    END
+"""
+
+for table in stock_tables:
+    columns = {
+        column["name"].lower()
+        for column in inspector.get_columns(table)
+    }
+
+    with engine.begin() as conn:
+        if "month" not in columns:
+            conn.execute(
+                text(f"ALTER TABLE `{table}` ADD COLUMN `Month` VARCHAR(20)")
+            )
+            print(f"Added Month column to {table}.")
+
+        conn.execute(
+            text(
+                f"""
+                UPDATE `{table}`
+                SET `Month` = {month_name_sql}
+                WHERE `Month` IS NULL AND `Date` IS NOT NULL
+                """
+            )
+        )
+
 # ------------------------------------------------------------
 # CASE 1
 # No stock table exists.
